@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus OS</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI, sans-serif;
+}
+
+html,body{
+height:100%;
+overflow-x:hidden;
+-webkit-tap-highlight-color: transparent;
+background:linear-gradient(135deg,#0b1220,#0f172a,#111827);
+color:white;
+}
+
+/* LOGIN */
+.login{
+position:fixed;
+inset:0;
+display:flex;
+justify-content:center;
+align-items:center;
+background:rgba(0,0,0,.85);
+}
+
+.box{
+background:#111827;
+padding:25px;
+border-radius:16px;
+width:300px;
+text-align:center;
+}
+
+/* INPUTS */
+input,textarea{
+width:100%;
+padding:10px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+background:#0b1220;
+color:white;
+outline:none;
+font-size:16px;
+}
+
+/* APP LAYOUT */
+.app{
+display:none;
+width:100%;
+height:100%;
+}
+
+/* SIDEBAR */
+.sidebar{
+width:240px;
+background:rgba(255,255,255,.03);
+backdrop-filter:blur(12px);
+padding:15px;
+display:flex;
+flex-direction:column;
+gap:10px;
+border-right:1px solid rgba(255,255,255,.08);
+}
+
+.logo{
+font-weight:bold;
+font-size:18px;
+margin-bottom:10px;
+}
+
+.tab{
+padding:10px;
+border-radius:10px;
+cursor:pointer;
+transition:.2s;
+}
+
+.tab:hover{
+background:rgba(255,255,255,.08);
+}
+
+.active{
+background:#2563eb;
+}
+
+/* MAIN */
+.main{
+flex:1;
+padding:20px;
+overflow:auto;
+}
+
+/* STATS */
+.stats{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:10px;
+margin-bottom:15px;
+}
+
+.stat{
+background:rgba(255,255,255,.04);
+padding:12px;
+border-radius:12px;
+text-align:center;
+}
+
+/* EDITOR */
+.editor{
+background:rgba(255,255,255,.04);
+padding:15px;
+border-radius:14px;
+margin-bottom:10px;
+}
+
+/* BUTTON */
+button{
+padding:10px;
+border:none;
+border-radius:10px;
+background:#2563eb;
+color:white;
+cursor:pointer;
+transition:.2s;
+}
+
+button:hover{
+transform:scale(1.02);
+}
+
+button:active{
+transform:scale(0.98);
+}
+
+/* SEARCH */
+.search{
+display:flex;
+gap:8px;
+margin-bottom:10px;
+}
+
+.search input{
+flex:1;
+}
+
+/* LIST */
+.list{
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+.card{
+background:#0b1220;
+padding:12px;
+border-radius:12px;
+display:flex;
+justify-content:space-between;
+gap:10px;
+border:1px solid rgba(255,255,255,.06);
+animation:fade .2s ease;
+transition:.2s;
+}
+
+.card:hover{
+transform:scale(1.01);
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(6px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+.actions{
+display:flex;
+flex-direction:column;
+gap:5px;
+}
+
+.smallBtn{
+font-size:11px;
+padding:5px 7px;
+border-radius:6px;
+cursor:pointer;
+background:#1e293b;
+transition:.2s;
+}
+
+.smallBtn:hover{
+background:#2563eb;
+}
+
+.smallBtn:active{
+transform:scale(.9);
+}
+
+.small{
+font-size:12px;
+opacity:.7;
+}
+
+/* MODAL */
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.7);
+justify-content:center;
+align-items:center;
+}
+
+.modalBox{
+background:#111827;
+padding:20px;
+border-radius:14px;
+width:320px;
+animation:pop .2s ease;
+}
+
+@keyframes pop{
+from{transform:scale(.9);opacity:0;}
+to{transform:scale(1);opacity:1;}
+}
+
+/* MARK */
+mark{
+background:#facc15;
+color:black;
+padding:2px 4px;
+border-radius:4px;
+}
+
+/* MOBILE */
+@media (max-width:768px){
+
+.app{
+flex-direction:column;
+}
+
+.sidebar{
+width:100%;
+flex-direction:row;
+overflow-x:auto;
+border-right:none;
+border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.stats{
+grid-template-columns:repeat(2,1fr);
+}
+
+.card{
+flex-direction:column;
+}
+
+.actions{
+flex-direction:row;
+justify-content:flex-end;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+<div class="box">
+<h2>🧠 Nexus OS</h2>
+<input id="user" placeholder="Seu nome">
+<button onclick="login()">Entrar</button>
+</div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+
+<div class="sidebar">
+
+<div class="logo">🧠 Nexus OS</div>
+<div id="userInfo"></div>
+
+<div class="tab active" onclick="setMode('ideas')">💡 Ideias</div>
+<div class="tab" onclick="setMode('knowledge')">📚 Conhecimento</div>
+<div class="tab" onclick="setMode('projects')">🚀 Projetos</div>
+
+<button onclick="logout()" style="margin-top:auto;">Sair</button>
+
+</div>
+
+<div class="main">
+
+<div class="stats">
+<div class="stat"><h2 id="cIdeas">0</h2><div class="small">Ideias</div></div>
+<div class="stat"><h2 id="cKnow">0</h2><div class="small">Conhecimento</div></div>
+<div class="stat"><h2 id="cProj">0</h2><div class="small">Projetos</div></div>
+<div class="stat"><h2 id="cTotal">0</h2><div class="small">Total</div></div>
+</div>
+
+<div class="editor">
+<textarea id="text" placeholder="Escreva sua nota..."></textarea>
+<button onclick="save()">Salvar</button>
+</div>
+
+<div class="search">
+<input id="search" placeholder="🔎 Buscar notas...">
+<button onclick="load()">🔍</button>
+</div>
+
+<div class="list" id="list"></div>
+
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<div class="modalBox">
+<h3>✏️ Editar nota</h3>
+<textarea id="editText"></textarea>
+<button onclick="saveEdit()">Salvar</button>
+<button onclick="closeModal()">Cancelar</button>
+</div>
+</div>
+
+<script>
+
+let user="";
+let mode="ideas";
+let editIndex=null;
+
+/* LOGIN */
+function login(){
+user=document.getElementById("user").value;
+if(!user) return;
+
+localStorage.setItem("currentUser",user);
+start();
+}
+
+function start(){
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="flex";
+document.getElementById("userInfo").innerText="👤 "+user;
+update();
+load();
+}
+
+function logout(){
+localStorage.removeItem("currentUser");
+location.reload();
+}
+
+function setMode(m){
+mode=m;
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+event.target.classList.add("active");
+load();
+}
+
+/* SAVE */
+function save(){
+let text=document.getElementById("text").value;
+if(!text) return;
+
+let key=mode+"_"+user;
+let data=JSON.parse(localStorage.getItem(key))||[];
+
+data.push({
+text,
+pin:false,
+date:new Date().toLocaleString("pt-BR")
+});
+
+localStorage.setItem(key,JSON.stringify(data));
+document.getElementById("text").value="";
+
+update();
+load();
+}
+
+/* LOAD */
+function load(){
+
+let key=mode+"_"+user;
+let data=JSON.parse(localStorage.getItem(key))||[];
+
+let search=document.getElementById("search").value.toLowerCase();
+
+let list=document.getElementById("list");
+list.innerHTML="";
+
+let filtered=data.filter(n=>n.text.toLowerCase().includes(search));
+
+filtered.sort((a,b)=>b.pin-a.pin);
+
+filtered.forEach((n,i)=>{
+
+let text=n.text;
+
+if(search){
+const reg=new RegExp(search,"gi");
+text=text.replace(reg,m=>`<mark>${m}</mark>`);
+}
+
+list.innerHTML+=`
+<div class="card">
+<div>
+${n.pin?"⭐ ":""}
+${text}
+<div class="small">🕒 ${n.date}</div>
+</div>
+
+<div class="actions">
+<div class="smallBtn" onclick="edit(${i})">✏️</div>
+<div class="smallBtn" onclick="pin(${i})">📌</div>
+<div class="smallBtn" onclick="del(${i})">🗑</div>
+</div>
+</div>
+`;
+});
+}
+
+/* DELETE */
+function del(i){
+let key=mode+"_"+user;
+let data=JSON.parse(localStorage.getItem(key))||[];
+data.splice(i,1);
+localStorage.setItem(key,JSON.stringify(data));
+update();
+load();
+}
+
+/* PIN */
+function pin(i){
+let key=mode+"_"+user;
+let data=JSON.parse(localStorage.getItem(key))||[];
+data[i].pin=!data[i].pin;
+localStorage.setItem(key,JSON.stringify(data));
+load();
+}
+
+/* EDIT */
+function edit(i){
+let key=mode+"_"+user;
+let data=JSON.parse(localStorage.getItem(key))||[];
+editIndex=i;
+document.getElementById("editText").value=data[i].text;
+document.getElementById("modal").style.display="flex";
+}
+
+/* SAVE EDIT */
+function saveEdit(){
+let key=mode+"_"+user;
+let data=JSON.parse(localStorage.getItem(key))||[];
+data[editIndex].text=document.getElementById("editText").value;
+localStorage.setItem(key,JSON.stringify(data));
+closeModal();
+load();
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+/* UPDATE */
+function update(){
+let ideas=(JSON.parse(localStorage.getItem("ideas_"+user))||[]).length;
+let know=(JSON.parse(localStorage.getItem("knowledge_"+user))||[]).length;
+let proj=(JSON.parse(localStorage.getItem("projects_"+user))||[]).length;
+
+document.getElementById("cIdeas").innerText=ideas;
+document.getElementById("cKnow").innerText=know;
+document.getElementById("cProj").innerText=proj;
+document.getElementById("cTotal").innerText=ideas+know+proj;
+}
+
+/* ENTER SEARCH */
+document.getElementById("search").addEventListener("keydown",e=>{
+if(e.key==="Enter") load();
+});
+
+/* AUTO LOGIN */
+window.onload=function(){
+let saved=localStorage.getItem("currentUser");
+if(saved){
+user=saved;
+start();
+}
+}
+
+</script>
+
+</body>
+</html>
